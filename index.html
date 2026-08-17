@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temperature Converter</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top left, #1e1e2f, #0f0f18);
+      color: #ffffff;
+      padding: 20px;
+    }
+
+    .converter-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 32px;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #a855f7, #6366f1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: #a1a1aa;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #d4d4d8;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: #a855f7;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25);
+    }
+
+    select option {
+      background-color: #181824;
+      color: #ffffff;
+    }
+
+    .swap-container {
+      display: flex;
+      justify-content: center;
+      margin: -4px 0 12px;
+    }
+
+    #swapBtn {
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #c084fc;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #swapBtn:hover {
+      background: #a855f7;
+      color: #ffffff;
+      transform: rotate(180deg);
+    }
+
+    .result-box {
+      margin-top: 24px;
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c084fc;
+    }
+
+    #resultValue {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="converter-card">
+    <h2>Temperature Converter</h2>
+    <p class="subtitle">Enter a temperature value and select units to convert.</p>
+
+    <div class="input-group">
+      <div class="field">
+        <label for="inputValue">Value</label>
+        <input type="number" id="inputValue" placeholder="0" value="0">
+      </div>
+
+      <div class="field">
+        <label for="fromUnit">From</label>
+        <select id="fromUnit">
+          <option value="C">Celsius (°C)</option>
+          <option value="F">Fahrenheit (°F)</option>
+          <option value="K">Kelvin (K)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="swap-container">
+      <button id="swapBtn" title="Swap Units">⇄</button>
+    </div>
+
+    <div class="input-group">
+      <div class="field">
+        <label for="toUnit">To</label>
+        <select id="toUnit">
+          <option value="F">Fahrenheit (°F)</option>
+          <option value="C">Celsius (°C)</option>
+          <option value="K">Kelvin (K)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <span class="result-label">Converted Result</span>
+      <div id="resultValue">32.00 °F</div>
+    </div>
+  </div>
+
+  <script>
+    const inputValue = document.getElementById('inputValue');
+    const fromUnit = document.getElementById('fromUnit');
+    const toUnit = document.getElementById('toUnit');
+    const resultValue = document.getElementById('resultValue');
+    const swapBtn = document.getElementById('swapBtn');
+
+    function convertTemperature() {
+      const value = parseFloat(inputValue.value);
+
+      if (isNaN(value)) {
+        resultValue.innerText = '---';
+        return;
+      }
+
+      const from = fromUnit.value;
+      const to = toUnit.value;
+
+      // Convert input value to Celsius as base
+      let celsius;
+
+      if (from === 'C') {
+        celsius = value;
+      } else if (from === 'F') {
+        celsius = (value - 32) * (5 / 9);
+      } else if (from === 'K') {
+        celsius = value - 273.15;
+      }
+
+      // Convert from Celsius base to target unit
+      let result;
+      let unitSymbol = '';
+
+      if (to === 'C') {
+        result = celsius;
+        unitSymbol = '°C';
+      } else if (to === 'F') {
+        result = (celsius * (9 / 5)) + 32;
+        unitSymbol = '°F';
+      } else if (to === 'K') {
+        result = celsius + 273.15;
+        unitSymbol = 'K';
+      }
+
+      resultValue.innerText = `${result.toFixed(2)} ${unitSymbol}`;
+    }
+
+    // Swap from and to units
+    swapBtn.addEventListener('click', () => {
+      const temp = fromUnit.value;
+      fromUnit.value = toUnit.value;
+      toUnit.value = temp;
+      convertTemperature();
+    });
+
+    // Real-time conversion on input or selection change
+    inputValue.addEventListener('input', convertTemperature);
+    fromUnit.addEventListener('change', convertTemperature);
+    toUnit.addEventListener('change', convertTemperature);
+
+    // Initial calculation on page load
+    convertTemperature();
+  </script>
+</body>
+</html>
